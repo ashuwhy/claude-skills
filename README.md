@@ -22,6 +22,9 @@ The skills are there to save time on the next app. A skill that forces an old wa
 | `product-analytics` | Events, logs, traces and crashes in one PostHog project, no personal data |
 | `supabase-backend` | Policies, entitlement functions, cron upkeep, auth, Google sign-in |
 | `nextjs-web` | Auth gate, static rendering, redirects, sign-out, timeouts, latency |
+| `payments` | Web checkout beside a store app: what the store allows, grant and refund flow, coupons, a real-payment test |
+| `paid-content` | Paid video, documents and posters: streaming layout, in-browser encoding, signed links, per-reader pages |
+| `interactive-embeds` | Self-hosted third-party and own HTML/canvas embeds: sourcing, stage scaling, hosting players, checking by eye |
 
 Each skill's `templates/` holds files to copy into a new app.
 
