@@ -63,7 +63,7 @@ Self-host fonts, subset to woff2 with fontTools (the scripts the product needs p
 
 ## 6. Store art and posters
 
-- Render store frames as HTML through headless Chrome to the store's current sizes *(checked 2026-10: Play phone shots 1080x1920, feature graphic 1024x500, listing icon 512px RGB with no alpha)*. Use real captures from a real phone inside a drawn frame. Chrome can exit non-zero after writing, so treat the output file as the success signal.
+- Render store frames as HTML through headless Chrome to the store's current sizes *(checked 2026-10: Play phone shots 1080x1920, feature graphic 1024x500, listing icon 512px RGB with no alpha)*. Use real captures from a real phone inside a drawn frame, the capture's corners concentric with the frame's (frame radius minus bezel, [nested-corners](../web-taste/nested-corners.md)); the same goes for any card inside a card on a poster. Chrome can exit non-zero after writing, so treat the output file as the success signal.
 - No real user's name or data on any screen, and every claim in the copy true of the build under review.
 - Upload with `play.py icon` and `play.py art` (see `expo-release`). The listing icon is its own asset; no build changes it.
 - Posters and thumbnails: design for every crop the app makes, and upload each render to a new path (see `mobile-performance`, Images).

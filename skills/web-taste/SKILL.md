@@ -35,6 +35,7 @@ Walk the rendered page for these.
 | The fonts every agent picks (Inter, Geist, Space Grotesk, DM Sans) with Instrument Serif or Fraunces as the flourish | A sans chosen for the subject, compared on the real name and copy |
 | Warm paper grounds by default; violet or blue glow; gradient headline text; neon | Ground plus inks, tinted |
 | Same-size cards three across, a card nested in a card, an icon in a rounded square over each heading, "01" above a rule | Shape from content: uneven widths, a list, spacing doing the grouping |
+| A button, image or row inside a card with the card's own radius (12 in 12), so the corner gap swells past the side gap | Concentric corners: outer radius minus border minus padding, never under half the outer radius, back to its own radius by a gap of twice the outer radius ([nested-corners.md](nested-corners.md)) |
 | A big number with a tiny caption as the hero; headline left with a small paragraph pinned right | The one thing, said at full size |
 | Every section fading up the same way | Stage the hero; the rest arrives quietly or not at all |
 | `#000` or a neutral grey-black ground | Near-black tinted toward the ink |

@@ -17,6 +17,7 @@ A taste claim is a guess until it has a number from the rendered page:
 - **Printed and lit share** for dark or character-drawn frames. Cut the frame into width/160 square cells; a cell is printed when its brightest pixel clears the ground by about 14 luma, lit past about 90. Black-pixel share is the wrong metric. A picture with no copy (an intro, a hero image) wants roughly 25% printed and 10% lit, which is where the dark reference I liked sat. A page of words can sit near 5%, because the copy is what is lit.
 - **Texture strength**: marks about 8 luma over the ground read as felt, not seen. Grain is separate: a floor near 3 sd on the ground, rising toward 8 on lit areas. Check at real strength and at 5x boosted, so the pattern can be judged at all.
 - **Frame cost**: GPU and JS ms per frame at 1080, 4K and ultrawide, p50 and p95, against the 16.7ms budget.
+- **Nested corners**: the console audit in [nested-corners.md](nested-corners.md) on the rendered page, at desktop and phone. An empty table.
 - **Tell count** from the table above. Zero.
 
 These thresholds came from one dark site's research; treat them as starting points and re-derive them against the references for a new look. Report benchmark and live-site numbers separately.

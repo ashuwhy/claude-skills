@@ -64,6 +64,7 @@ Draw the JS overlay identical to the native splash, then hand over with no fade.
 - Native toasts (`ToastAndroid`, the iOS system HUD) over a JS banner, which looks foreign on both platforms.
 - Media at its real aspect ratio everywhere and skeletons the same size, so nothing jumps when it loads. Badges on artwork get a thin light ring so they do not read as part of the image.
 - A translucent inner stroke over an image card, not a solid border round it.
+- Corners nest concentrically. A rounded thing inside a rounded thing (button in a card, thumbnail in a tile, segmented thumb) takes the outer radius minus border minus padding, never below half the outer radius, and eases back to its own radius by the time the gap reaches twice the outer radius. The same token on both (12 in 12) leaves the corner gap wider than the sides, which is what reads as off. Formula, `nestedRadius()` helper and the screenshot check: [web-taste/nested-corners.md](../web-taste/nested-corners.md).
 - No emoji in product UI. An icon set carries meaning, and every icon-only control gets an accessibility label.
 
 ## Android quirks and web parity

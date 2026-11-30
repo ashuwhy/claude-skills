@@ -18,6 +18,7 @@ A fixed letterboxed stage was rejected, and so was a separate composition per si
 ## Hosting in a page
 
 - **Expand inside the tap** that asked for it, and lock landscape where the browser allows it. iPhone Safari has no element fullscreen, so use a fixed layer, rotated in portrait.
+- In the page, an embed framed inside a card's padding takes a concentric radius: card radius minus border minus padding, never under half the card radius ([nested-corners](../web-taste/nested-corners.md)).
 - Drop the card's radius, border and shadow in fullscreen. Size controls with container units, not viewport units.
 - **One close button, bottom-left**, a circle about 30 stage units, 44 px hit area. The embed moves its title aside for it. Floating it over content and a 56 px side rail were both rejected.
 
