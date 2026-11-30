@@ -45,6 +45,10 @@ No name, email, phone or account identifier leaves the device, in any signal. In
 - An event needs to know that a thing happened and which kind, not who did it.
 - Exception messages carry whatever the user typed and sometimes tokens. Redact every string that leaves, on both sides: log bodies and attributes, span attributes and status messages, exception messages, stacks (the first line repeats the message) and properties. Attributes are where variable data is told to go, so they leak more than messages do. Paths go without the query string.
 
+## Measuring a release
+
+OTA reach is distinct persons by app version (or update id), with your own devices excluded. Drop spans with negative or absurd durations before taking a p90: phones with wrong clocks produce them.
+
 ## Verifying
 
 Query the project; the browser lies.

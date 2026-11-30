@@ -37,6 +37,8 @@ Done when you can name the lane and the files that decided it. When unsure, take
 
 The update reaches only builds whose `version` in `app.json` equals the current one (`runtimeVersion` policy is `appVersion`). Phones fetch it on launch or on return to the foreground and apply it on their next cold start. Done when the command prints an update group id for the right runtime version.
 
+Publish from `npm ci` on the committed lockfile, never from a symlinked worktree or with uncommitted dependency changes: newer JS in `node_modules` calls native code the binary lacks. While a build is in review, publish to the live runtime and the one in review; once the new one is live, drop the old.
+
 There is no tester-only OTA. Beta and production builds share the `production` channel, so an update reaches every user on that runtime at once. Check it on my phone before publishing, not after.
 
 <!-- List every runtime that must never take an OTA from main here, with the
@@ -63,5 +65,6 @@ Done when production shows the new versionCode and I have the note.
 
 ## Known blockers
 
+- Never kill a local build while it installs the build plugin: the `~/.npm/_npx/<hash>` directory left without a `package.json` makes every later build exit 127 and burn a versionCode. Delete it and run `npx eas-cli-local-build-plugin --help` once.
 - A Play install fails on a device carrying a sideloaded build (`expo run:android`, different signature). `adb uninstall <PACKAGE>` first.
 - While a rejected update is still pending, every edit commits with `changesNotSentForReview=true` (play.py does this) and I press "Send for review" in the Console once.

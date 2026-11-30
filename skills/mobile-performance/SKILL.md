@@ -51,6 +51,7 @@ Done when: the span shows p90 by tier, before and after, with a week of data aft
 Turn on code and resource shrinking for release (Expo: `expo-build-properties` with `enableMinifyInReleaseBuilds` and `enableShrinkResourcesInReleaseBuilds` *(checked 2026-10)*) and add keep rules from [templates/proguard-rules.pro](templates/proguard-rules.pro) for the libraries the app uses.
 
 - If R8 fails, look for dead native dependencies first. One unused library compiled against removed APIs blocks the whole build.
+- An icon set imported through its barrel (`import { Play } from 'lib'`) pulls in every icon, because Metro does not tree-shake it. Deep-import each icon from its own file.
 - A missing keep rule crashes on the phone and never at build time. Test the Play build through every flow touching a WebView, payments or a reflective native module.
 
 ## Android rendering
@@ -58,4 +59,5 @@ Turn on code and resource shrinking for release (Expo: `expo-build-properties` w
 - **Safe areas from a hook, not a native padding view**, wherever the first frame matters. A natively padded view can apply its padding a frame late, so the screen draws under the status bar and then jumps. *(checked 2026-10: `SafeAreaView` from react-native-safe-area-context did this on Android; `useSafeAreaInsets()` did not.)*
 - **No live blur behind scrolling content on Android.** Android blur views snapshot and blur a bitmap, so they tear and lag mid-scroll. Use a solid bar there and the system material on iOS. Same on the mobile web: a backdrop blur repaints on every scroll.
 - **Round a WebView's container, never clip the WebView.** A clipped WebView gets its own hardware layer and the parent's clip cannot anti-alias against it, leaving grey corners.
+- **Fullscreen video and web content is an overlay, not a `Modal`**: the Modal's own window ignores system-bar hiding (see `app-design`).
 - **Re-test WebView-based components on a real device after every React Native upgrade.** They are the first to break under architecture changes.

@@ -23,13 +23,23 @@ Tooling: `~/claude-skills/tools/play.py` drives the Play Developer API (setup in
 ## Store build
 
 1. Bump the version. Let EAS own the versionCode (`appVersionSource: remote` + `autoIncrement`).
-2. Build. `eas build --local` skips the cloud queue. Give Gradle enough memory for R8 (`-Xmx6g -XX:MaxMetaspaceSize=2g` in `~/.gradle/gradle.properties` was enough) and watch the log for `OutOfMemoryError`, because Gradle can hang instead of exiting. Set `ANDROID_HOME` inline in the command: background shells skip the shell profile, and a build that fails early may already have used up a versionCode.
+2. Build. `eas build --local` skips the cloud queue. Give Gradle enough memory for R8 (`-Xmx6g -XX:MaxMetaspaceSize=2g` in `~/.gradle/gradle.properties` was enough) and watch the log for `OutOfMemoryError`, because Gradle can hang instead of exiting. Set `ANDROID_HOME` inline in the command: background shells skip the shell profile, and a build that fails early may already have used up a versionCode. Also set `ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a,armeabi-v7a` (no x86 ABIs) and `EAS_SKIP_AUTO_FINGERPRINT=1`. Every local build starts in an empty directory and recompiles the C++, so expect tens of minutes. If the doctor step times out, `EAS_BUILD_DISABLE_EXPO_DOCTOR_STEP=1`: it once killed a build with an uncaught ESRCH *(checked 2026-10, build-tools 25.3.0)*.
 3. Write the release note: plain language, what a user will notice. I set it with play.py, never by pasting into the Console.
 4. `play.py release <aab> <notes>`: upload, closed track and note in one edit.
 5. After review, install from Play on my own phone and test there.
 6. `play.py promote <versionCode>` sends the same build and note to production. `--rollout N` stages a risky one; promoting again with a bigger N widens it.
 
 Done when `play.py tracks` shows the versionCode on production.
+
+A whole new feature gets a store build, designed the native-correct way. Never bend a feature to fit an OTA; small fixes are what OTA is for.
+
+## OTA while a build is in review
+
+- Publish to two runtimes: the live version and the one in review. Once the new one is live and the app forces Play's immediate update, drop the old runtime, because nobody stays on it.
+- `play.py tracks` says "completed" while a release is still in review, so it cannot tell you the live version. Read it from the public store listing: curl the details page and grep the version string in its embedded data (`\[\[\["1\.[0-9.]+"\]\]`).
+- Never publish for a version bump that is not committed. Publish from `npm ci` on the committed lockfile, never from a symlinked worktree or with uncommitted dependency changes: newer JS in `node_modules` calls native code the binary lacks.
+- Edit the version in the config with an editor, then restore it. GNU `sed 0,/re/` silently does nothing on macOS.
+- A fresh install runs the embedded bundle until its second cold start. To test an OTA on one, reload into the update on the signed-out welcome screen, never after sign-in has been tapped, because the session gets dropped.
 
 ## Testing a store build before any track
 
@@ -52,8 +62,11 @@ The `APP_VARIANT=preview` config ([templates/app.config.js](templates/app.config
 
 ## Traps
 
+- Stopping a local build while it installs the local-build plugin (the `npx` step) leaves a `~/.npm/_npx/<hash>` directory with no `package.json`. Every later build then exits 127 and each one burns a versionCode. Delete that directory, run the plugin with `--help` once in the foreground, and let an install finish before stopping anything.
+- A library can add a permission the app never uses (media or screen-capture packages pull in `READ_MEDIA_*`) and Play refuses the build. Block it in app config (`blockedPermissions`) and read the merged manifest before every upload.
+- Review time: closed track about a day, production several. Every new submission resets the clock. To escalate, reply to the support agent's last mail. Measure it each build rather than trusting this line.
 - A phone holding a sideloaded build (different signature) cannot take the Play install. Uninstall it first.
 - While a rejected update is pending, edits must commit with `changesNotSentForReview=true` (play.py retries with it), then one "send for review" in the Console.
 - The store listing icon is its own asset; a build never changes it (`play.py icon`). Store art replaces as a set (`play.py art`).
 - Play vitals stays empty for a small audience, since it only counts users who share diagnostics. Ship crash reporting of your own (see `product-analytics`).
-- When a new Xcode or iOS runtime breaks launch, try the previous simulator runtime before debugging the app. *(checked 2026-10: Expo apps crashed at launch on the iOS 27 runtime and ran on iOS 26.)*
+- When a new Xcode or iOS runtime breaks launch, try the previous simulator runtime before debugging the app. *(checked 2026-10: Expo apps crashed at launch on the iOS 27 runtime and ran on iOS 26.)* Xcode 27 also ships no Simulator.app, so `expo run:ios` fails: build with `xcodebuild` and install with `simctl`.

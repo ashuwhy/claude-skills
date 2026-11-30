@@ -19,6 +19,11 @@ An RLS insert policy that checks only `auth.uid() = user_id` proves who owns the
 - Paid writes come from the server with the service role, after verifying the payment provider's signature.
 - A free path that ignores price is a free-everything button. Gate it on price in the function, so a free beta is prices set to 0 in data and turning payments on needs no migration.
 
+- Flags are columns too: `is_active` and `is_published` need the same protection as `role`. Writes down a content tree (course, chapter, lesson) check role **and** ownership at every level, and creators cannot publish their own.
+- `USING (true)` on a content table leaks paid video URLs and quiz answers to the anon key. Gate the select on enrolment, and serve the public outline (titles, order) through a function.
+- A column with no default, a policy `auth.uid() = user_id` and a client that omits the column: every insert is refused, silently. `DEFAULT auth.uid()` fixes builds already installed, with no app update.
+- A view over `auth.users` runs as its owner, so RLS does not apply: revoke ALL from `anon` and `authenticated`, since default grants include insert, update and delete. A "service role can insert" policy written `TO public WITH CHECK (true)` lets anyone write; the service role bypasses RLS and needs no policy.
+
 Done when: for every table, I can say which roles can write and what each write proves.
 
 ## Admin surfaces
@@ -27,7 +32,16 @@ A session proves only that someone signed in; with open Google sign-in, anyone h
 
 **The role the gate trusts must live where the user cannot write it.** RLS policies pick rows, not columns, so the common "users can update own profile" policy lets every user set their own `profiles.role` to admin with one REST call. Either take the column away with column grants ([templates/protect_profile_role.sql](templates/protect_profile_role.sql): revoke table-wide insert and update, grant back only the editable columns, so a later column fails closed), or read the role from `app_metadata` in the JWT, which only the service role writes and which costs no query, but a revoked role holds until the token expires.
 
+An onboarding upsert that sends `role` demotes teachers and admins, and needs INSERT and UPDATE on the column. The signup trigger creates the row, onboarding only updates it, and role writes stay revoked.
+
 Done when: `has_column_privilege('authenticated', 'public.profiles', 'role', 'UPDATE')` is false, and a non-admin's PATCH of their own role gets `42501`.
+
+## Push tokens, functions and invites
+
+- Register a push token through a function that uses the session user; no anon read of the table. Set the push provider's access token on every sender, then turn on its enhanced push security. Sign-out must not be the only unlink (it fails open when the call fails), so re-register on every launch. A notification tap opens in-app routes only: the router sends `scheme:` and `//` URLs to the browser.
+- A function with `verify_jwt` off claims its work atomically (an update that returns the rows it took) and checks the rows changed, not only the error.
+- Service-role routes allowlist the columns they write (or use the session client), derive storage paths from the record, drop upload routes nothing calls, and escape names put into email HTML.
+- Invites: handle a user who already exists, mark the invite accepted only after the account exists, and surface errors instead of swallowing them.
 
 ## pg_cron fills the disk
 
@@ -60,7 +74,13 @@ Browser flow (iOS, and the fallback):
 
 - `auth.flow_state` rows mark browser OAuth starts; a null `auth_code_issued_at` means Supabase never finished that attempt. No new rows during a sign-in means the native id-token path ran.
 - Query it through the Management API database query endpoint with the CLI token.
+- The redirect allowlist matches exactly unless globbed, so a `?next=` makes the URL miss and fall back to the site URL. Allow `https://host/**`. Prove which redirect was accepted: GET `/auth/v1/authorize` with it, then read `auth.flow_state.referrer` for that state.
+- `auth.identities.last_sign_in_at` never moves; read `auth.users`. To check a Google client secret, POST the token endpoint with a dummy code: `invalid_grant` means the secret is right, `invalid_client` wrong. A trailing newline in the stored secret is the usual cause.
 - Auth logs come from the Management API's analytics endpoint. It has changed shape before *(checked 2026-10: `.../analytics/endpoints/logs` taking SQL over a `logs` table, with ISO start and end bounds; the older `logs.all` returns 410)*. Retry on a transient "Backend error".
+
+## Moving to another region
+
+A restore copies refresh tokens but not signing keys, so every old token names the old issuer host. The proxy and the app refresh once when a token's `iss` host differs from the project's. For the copy itself, `dblink` has no USAGE on `dblink_fdw`: keep the connection string in Vault, connect through the pooler as `role.<ref>` (the free direct host is IPv6-only), and pre-hash the role password as SCRAM *(checked 2026-11)*. Change the web functions' region in the same deploy as the database URL (see `nextjs-web`).
 
 ## Content honesty
 

@@ -53,4 +53,6 @@ Done when: every answer fits and every figure traces to a source.
 - **Access blocked by MFA**: fix the review account, not the app.
 - **Crash on launch**: test the exact Play build on a real low-end phone before submitting. Render paths that assume data exists (`rows.map` on undefined) and throws inside startup effects are the usual causes.
 - **Policy flag on orientation or large screens**: see `expo-release`, First store build.
+- **Misleading Claims - Broken Source Link**: a source whose first byte takes about 5s probably failed the check even though it opens for you. Time every link (`curl -w '%{time_starttransfer}'`, plus a multi-region checker) and keep each under about 2s. A government-exam topic needs an official source and a disclaimer that the app does not represent any government entity. Claims such as "free" go stale when pricing changes, so re-read the listing before each submission.
+- **Trader declaration**: distributing in the EEA or UK means declaring as a trader, which publishes an address and phone number on a personal account. Closed tracks hold their own country lists; sync them to production. Console only *(checked 2026-11)*.
 - While a rejected update is pending, commit edits with `changesNotSentForReview=true` and send everything for review once.

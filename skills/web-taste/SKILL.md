@@ -40,9 +40,23 @@ Walk the rendered page for these.
 | `#000` or a neutral grey-black ground | Near-black tinted toward the ink |
 | Soft blurred shadows on everything, a coloured bar down one edge of a card | Flat surfaces, lighter surfaces for depth in dark mode |
 | Glitch, scrambled text, VHS lines, matrix rain, pastel blobs, wide techno display faces | The page's own texture, or none |
+| Two links to one page, or the download pitched five times | One way on per destination |
+| An eyebrow restating the heading, a poster chip restating the meta line | Say it once, nearest the thing |
+| Same-size icon cards or three equal "How it works" columns | A ruled list with a label and a detail |
+| A logo card on a colour band to close | Heading, one line, buttons |
+| Invented reviews, ratings or user counts | Nothing. They never ship |
 | Three sentences doing one sentence's work, invented round numbers, placeholder company names | One line, true figures |
 
 Five or more on one page means the problem is upstream: there is no idea yet. Go to [naming-a-taste.md](naming-a-taste.md) instead of patching rows.
+
+## Across sections
+
+- **One column edge.** Measure the x of every `h2` and every list end at 1440; they match. Sibling blocks share alignment and the see-all pattern, one action has one label and casing, small caps share one letter spacing, a signature line appears once.
+- **Decoration** uses one pen width and one size system, full ink, at least 25px clear of copy, sized to the free margin. One ground colour, and no second fixed layer showing on overscroll.
+- **A poster for an interactive item shows it mid-use**, never its menu screen.
+- **Hover never moves or zooms the card under the cursor.**
+- **Check the in-between sizes**: 800 with an icon rail (labels truncate), 893 to 1023, 1280x720 and 1366x768 (seam art crosses captions), clipped chip rows.
+- **Tailwind arbitrary `calc()` without spaces around operators generates nothing**, silently.
 
 ## Where rules fight
 
