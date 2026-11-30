@@ -15,7 +15,9 @@ Run everything from `<APP_DIR>`. Commits follow the repo style (`git log`) and c
 
 ## 1. Pick the lane
 
-Find the last native release: `git log --format='%h %s' | grep -m1 'bump version'`. Diff `<APP_DIR>` since that commit.
+Find the last native release from Play, not from the newest bump: `python3 tools/play.py tracks` names each release by its version, so take the newest on production and <TRACK>, then `git log --format='%h %s' | grep -m1 'bump version to <that version>'`. Diff `<APP_DIR>` since that commit.
+
+If `app.json` already names a newer version than Play has, a native change moved the runtime ahead of its build so that an OTA from `main` cannot reach the live binary. That is the native lane with 3b step 1 done. An OTA from this tree reaches no phone.
 
 - **Native lane** if anything changed in: `package.json` dependencies that ship native code, `app.json`, `app.config.js`, `eas.json`, `plugins/`, `patches/`, or an Expo SDK upgrade.
 - **OTA lane** if every change is TS/TSX, JSON data, or images and fonts.
@@ -44,7 +46,7 @@ reason, e.g. "never X.Y.Z: main imports a native module that build lacks". -->
 
 Two stages: <TRACK>, where I update my phone from Play and test, then production. Stop between them.
 
-1. Bump the patch `version` in `app.json`. Commit as `chore(mobile): bump version to X.Y.Z` and push. `versionCode` is managed remotely by EAS; leave it alone.
+1. Bump the patch `version` in `app.json`, unless it is already ahead of Play (see 1). Commit as `chore(mobile): bump version to X.Y.Z` and push. `versionCode` is managed remotely by EAS; leave it alone.
 2. Build on the Mac, not the EAS cloud queue:
    ```
    ANDROID_HOME=$HOME/Library/Android/sdk EAS_SKIP_AUTO_FINGERPRINT=1 \
