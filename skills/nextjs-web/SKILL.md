@@ -36,7 +36,7 @@ Done when: the gate tests pass and a signed-out `curl` against `next dev` gets t
 
 ## Security
 
-- **`?next=` redirects** through [templates/safeNext.ts](templates/safeNext.ts): resolve once against the origin, keep it only if the origin matches, redirect to that URL object. Prefix checks fail: browsers read `/\evil.com` as another host, and rebuilding from a pathname re-opens `//evil.com` after normalisation.
+- **`?next=` redirects** through [templates/safeNext.ts](templates/safeNext.ts): resolve once against the origin, keep it only if the origin matches, collapse leading slashes in its pathname, redirect to that URL. Prefix checks fail: browsers read `/\evil.com` as another host. Origin matching alone fails in a proxy: `/.//evil.com` resolves same-origin with pathname `//evil.com`, and Next writes a proxy's same-origin Location as a relative URL, which is then the protocol-relative `//evil.com`. Every consumer of `next` (proxy, auth callback, the page after onboarding) uses the one function. *(checked 2026-12: Next 16 on Vercel)*
 - **Sign out** is a form POST to [templates/signout-route.ts](templates/signout-route.ts): revoke with local scope on the server, clear cookies on the 303, delete them by hand if the revoke fails. Global scope also signs the user out of the mobile app.
 - **Anything under `public/` is world-readable**, even when the page using it is gated. Private files live outside it and are served after the check.
 - **Gated static assets** (an embedded app in an iframe or a native WebView): the session cookie for a web iframe, Bearer plus `getClaims()` for the native one, a `no-store` 404 otherwise, and `private, immutable` with `frame-ancestors 'self'` on hashed file names.
