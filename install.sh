@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Links this repo's skills into ~/.claude/skills (every Claude account) and ~/.agents/skills
 # (Codex, Gemini CLI, opencode, Cursor and other agents that read the shared folder), and
-# mcp-lazy into ~/.local/bin.
-# Never replaces something it did not create, except an mcp-lazy byte-identical to ours.
+# installs mcp-nap from PyPI.
+# Never replaces something it did not create.
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")" && pwd)"
@@ -33,12 +33,11 @@ for skills_dir in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
   done
 done
 
-lazy="$bin_dir/mcp-lazy"
-if [ -L "$lazy" ] && [ "$(readlink "$lazy")" = "$repo/tools/mcp-lazy" ]; then
-  echo "ok       mcp-lazy"
-elif [ -e "$lazy" ] && ! cmp -s "$lazy" "$repo/tools/mcp-lazy"; then
-  echo "skipped  mcp-lazy: $lazy differs from the repo copy"
+# 0.2.2 is the first release that survives a removed working directory.
+if ! command -v uv >/dev/null; then
+  echo "skipped  mcp-nap: needs uv, see https://docs.astral.sh/uv"
+elif [ -x "$bin_dir/mcp-nap" ]; then
+  echo "ok       mcp-nap  (uv tool upgrade mcp-nap updates it)"
 else
-  ln -sf "$repo/tools/mcp-lazy" "$lazy"
-  echo "linked   mcp-lazy"
+  uv tool install "mcp-nap>=0.2.2"
 fi

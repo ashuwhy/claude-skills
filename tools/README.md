@@ -15,19 +15,9 @@ Setup, once per app:
 
 `./play.py --help` lists the commands. The `expo-release` skill describes the release flow built on it.
 
-## mcp-lazy
+## mcp-nap
 
-A stand-in for a stdio MCP server: answers `initialize` and `tools/list` from a cache, starts the real server on the first tool call, stops it after `--idle` seconds (default 600). Saves a resident node process per open session for servers that are rarely called. `--reauth ARG` reruns the server's own login when a call fails with `invalid_grant`.
-
-```
-mcp-lazy <name> [--idle SECONDS] [--reauth ARG] -- <command> [args...]
-```
-
-In `~/.claude.json`, set the server's `command` to `~/.local/bin/mcp-lazy` and move the original command after `--`. `install.sh` links it into `~/.local/bin`.
-
-Upgrades and rebuilds need no cleanup. The cache in `~/.cache/mcp-lazy/<name>.json` is tied to the command after `--` and expires when a file that command names is newer than it, so the next session starts the server once and lists the new tools from its first message. A change no named file shows is caught the next time the server starts: mcp-lazy sends `tools/list_changed` and Claude Code refetches. The tools a session already loaded stay put until then, so a session that was open across a rebuild needs `/mcp` reconnect to see new parameters.
-
-Tests drive it against a stand-in server: `python3 -m unittest discover -s tools`.
+Keeps a stdio MCP server asleep until one of its tools is called. It replaced `mcp-lazy`, which lived in this folder, and has its own repo now: [mcp-nap](https://github.com/ashuwhy/mcp-nap). `install.sh` installs it with uv. To move a server off `mcp-lazy`, point its `command` at `~/.local/bin/mcp-nap`; the args stay the same.
 
 ### Replacing google-docs with my gworkmcp fork
 
@@ -54,7 +44,7 @@ Tests drive it against a stand-in server: `python3 -m unittest discover -s tools
    ```json
    {
      "type": "stdio",
-     "command": "/Users/<me>/.local/bin/mcp-lazy",
+     "command": "/Users/<me>/.local/bin/mcp-nap",
      "args": ["gworkmcp", "--reauth", "auth", "--",
               "/Users/<me>/.nvm/versions/node/v22.16.0/bin/node",
               "/Users/<me>/.nvm/versions/node/v22.16.0/bin/gworkmcp"],
