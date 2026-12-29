@@ -20,14 +20,14 @@ iOS treats a tap as a hover first. If something pressable becomes visible betwee
 - **What counts**: a link, button or input, or a wrapper holding one. Plain words do not, nor does an `img` fading by itself. An image inside a fading wrapper does, through its long-press menu; `-webkit-touch-callout: none` takes it out. *(phone)*
 - **A shut panel** is `opacity: .001` plus `inert`, so it takes no tap and no focus while hidden.
 - **A big scroll jump inside a tap loses it.** `scrollTo` over 400 px or more lost every tap, 200 px or less lost none; between the two was not tried. *(phone)*
-- **So a page swap waits for a finger that is down**: new links mounting and the jump to the top both land inside quick taps *(phone)*. Hold the swap until that tap's click, a short time after a lift with no click, and a hard cap so a resting finger cannot block it. *(the hold itself: untried)*
+- **So a page swap waits for a finger that is down**: new links mounting and the jump to the top both land inside quick taps *(phone)*. Hold the swap until that tap's click, or 100 ms after a lift with no click (clicks came 2 to 47 ms after the lift), with a hard cap so a resting finger cannot block it. With the hold 11 of 11 taps worked, where 16 of 16 had been lost. A finger that lands during the mount itself is still lost, since the page hears it only afterwards: keep the mount short. *(phone)*
 
 Keep a test that reads the stylesheet and fails on any pressable thing entering from 0. It comes back with the next animation.
 
 ## Buttons that move
 
 - **A button that slides as another opens gets the wrong click.** The click goes to what is under the finger at the end. About half the quick taps on a menu button opened its neighbour. *(phone)*
-- Best is a control that keeps its place. If it must move, judge the press by where things stood when the finger came down, and let the newcomer take a pointer only once it is fully open. Keyboard clicks (`detail === 0`) always count. *(untried)*
+- Best is a control that keeps its place. If it must move, judge the press by where things stood when the finger came down, and let the newcomer take a pointer only once it is fully open. Keyboard clicks (`detail === 0`) always count. Of 8 early taps none set it off, though 3 of their clicks landed on it, and 3 of 3 worked once it was open. *(phone)*
 - **A quick second tap on a moving list** goes to the item drawn under the finger, not to where it will settle. *(phone)*
 - **A tap acts on the click, never on touchstart**, or every scroll that begins there sets it off.
 
