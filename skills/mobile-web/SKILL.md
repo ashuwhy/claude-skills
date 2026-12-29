@@ -54,7 +54,8 @@ Keep a test that reads the stylesheet and fails on any pressable thing entering 
 - **Safari plays only what starts inside the tap.** A player that loads on the tap is ready too late. Load it on the visit's first touch, and when a play is refused show "off" so the next tap plays instead of pausing.
 - **A click made by script does not start the music as the tab's first play**, even 100 ms after a real lift with the player loaded: refused 5 of 5, where a real click played 2 of 2. The next real tap played, 2 of 2, so show "off" and leave it there. *(phone, YouTube's player)*
 - **touchstart does not unlock audio, the lift does.** Call `resume()` on every touchend, click and key until the context says `running`: about 0.1 s after the touch began. *(phone)*
-- **iOS pauses media as the tab hides, up to 240 ms before `visibilitychange`.** A pause that close to a hide is the system's, so play again on return. One that stands for a second in a visible tab is the visitor's (media key, headphones), so show it as paused. *(phone for the timing; a real media key: untried)*
+- **iOS pauses media as the tab hides, up to 240 ms before `visibilitychange`.** A pause that close to a hide is the system's, so play again on return. One that stands for a second in a visible tab is the visitor's (media key, headphones), so show it as paused. *(phone: the timing, and a media key sent by the cable, 1 of 1 each way; headphones: untried)*
+- **After a return iOS can take the play and never start it.** `play()` is kept, "playing" fires, YouTube says buffering (3) and its clock stands still; 21 s later it loads anew, is refused, and no script frees it. So a song still buffering 1 s after the tab is back gets `pauseVideo()` and `playVideo()`, looked at again each second, up to 8 times. On the live site 8 of 8 returns played, 6 of them had hung, with sound 1.1 to 1.3 s after the return. Asking a second later is no cure: away 19 s it still hung. *(phone, YouTube's player)*
 - **Chrome's `AudioContext` constructor can block the first press for 100 to 300 ms.** Make it with `sinkId: { type: 'none' }`, then `setSinkId('')`. *(desktop)*
 
 ## The press itself
@@ -68,5 +69,12 @@ Do only what the first frame needs inside the click. Mounting the heavy part of 
 3. **Change one thing live on the page and tap again**, several times each way: the suspect at 0, then at .001. One round proves nothing, and two causes can sit in the same tap.
 4. **Time the second tap.** Most of these need a tap 20 to 250 ms after the last, which a careful tester never makes and a visitor does.
 5. After the release, the same taps on the live site.
+
+With iPhone Mirroring as the hand *(phone)*:
+
+- The phone's own screen is dark, and the page still says `visible`. It draws no frame unless the mirror's window is in front on the Mac (1 in 10 s, against 62 a second), and a reload hangs until it is. So count frames before believing a round.
+- Touches go through the mirror's window. Those sent by the cable do not land while it runs; opening an app by the cable does.
+- The mirror hides the on-screen keyboard. Consumer key `0x1AE`, sent by the cable, toggles it, and it is needed again at every return to a field.
+- Check that the right tab is in front before each tap, and that nobody is typing on the Mac: their keys would go to the phone.
 
 Done when: the lost tap was seen lost on a phone, the same tap works after the fix, and both bar states were looked at.
