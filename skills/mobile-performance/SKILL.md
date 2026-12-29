@@ -7,6 +7,8 @@ description: Performance for React Native and Expo apps on budget Android phones
 
 Every rule here is a default with its reason. React Native, Expo and Android change fast; before applying a rule, check its reason against the current version, and if the platform has since fixed the problem, drop the workaround and fix this file. *(checked 2026-10)* marks the likeliest to have aged.
 
+A website in a phone's browser is [mobile-web](../mobile-web/SKILL.md).
+
 Two habits outlast every specific fix:
 
 - **Test on the cheapest phone a real user has**, running the Play build. Budget Android (2-4GB RAM, an Android version or three behind) is where users feel slowness; a flagship hides it.

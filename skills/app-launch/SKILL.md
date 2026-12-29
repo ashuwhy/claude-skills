@@ -21,7 +21,7 @@ The skills assume Expo, EAS, Supabase, PostHog and Vercel, which were the right 
 | Identity | Brief, rounds, versus sheet, every icon from one drawing | `brand-identity` |
 | Building | Motion, haptics, spacing, dark mode, performance tiers | `app-design`, `mobile-performance` |
 | Backend | Policies, entitlement functions, auth, cron upkeep | `supabase-backend` |
-| Website and admin | Gate, rendering, redirects, latency | `nextjs-web` |
+| Website and admin | Gate, rendering, redirects, latency, phone browsers | `nextjs-web`, `mobile-web` |
 | Selling and content | Web checkout, refunds, coupons; video, documents, posters; interactive embeds | `payments`, `paid-content`, `interactive-embeds` |
 | First store build and closed test | Release tooling, testers, the evidence | `expo-release`, `play-production-access` |
 | Production and after | Promote, stage rollouts, watch p90 and crashes | `expo-release`, `product-analytics` |

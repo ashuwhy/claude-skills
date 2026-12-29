@@ -7,7 +7,7 @@ description: Web design that reads as made by a person - the taste profile to ai
 
 A page reads as generated when every choice is the first one a model reaches for. The fix is never one trick. It is one specific idea, carried through every surface, with the defaults stripped out around it. These are my defaults with their reasons; font and palette fashions turn over fast, so the named ones are *(checked 2026-11)*.
 
-Choosing a look from references (boards, mock directions, a pick with the user) is its own job: [naming-a-taste.md](naming-a-taste.md). Logos, favicons and fonts: [brand-identity](../brand-identity/SKILL.md). Mobile screens: [app-design](../app-design/SKILL.md).
+Choosing a look from references (boards, mock directions, a pick with the user) is its own job: [naming-a-taste.md](naming-a-taste.md). Logos, favicons and fonts: [brand-identity](../brand-identity/SKILL.md). Mobile screens: [app-design](../app-design/SKILL.md). The page in a phone's browser: [mobile-web](../mobile-web/SKILL.md).
 
 ## The profile
 
@@ -62,7 +62,7 @@ Five or more on one page means the problem is upstream: there is no idea yet. Go
 
 ## Motion
 
-Ease-out for entering and leaving, ease-in-out for moving on screen, never ease-in on interface. Press 100-160ms, tooltip about 160, dropdown about 200, drawers up to 500. Seen fifty times a day, it barely moves; seen once a session, it can take its time. Start from `scale(0.95)` and opacity 0, never `scale(0)`. Name properties instead of `transition: all`. Hover sits behind `(hover: hover) and (pointer: fine)`. Every animation is interruptible. Reduced motion gets fades without travel, a still texture, and no loops. Anything that moves by itself for over 5s beside content gets a pause control.
+Ease-out for entering and leaving, ease-in-out for moving on screen, never ease-in on interface. Press 100-160ms, tooltip about 160, dropdown about 200, drawers up to 500. Seen fifty times a day, it barely moves; seen once a session, it can take its time. Start from `scale(0.95)` and opacity 0, never `scale(0)`; anything pressable starts at opacity .001, because iOS drops a tap that something appears inside ([mobile-web](../mobile-web/SKILL.md)). Name properties instead of `transition: all`. Hover sits behind `(hover: hover) and (pointer: fine)`. Every animation is interruptible. Reduced motion gets fades without travel, a still texture, and no loops. Anything that moves by itself for over 5s beside content gets a pause control.
 
 ## Checking the page
 

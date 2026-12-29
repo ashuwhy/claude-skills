@@ -22,6 +22,11 @@ A fixed letterboxed stage was rejected, and so was a separate composition per si
 - Drop the card's radius, border and shadow in fullscreen. Size controls with container units, not viewport units.
 - **One close button, bottom-left**, a circle about 30 stage units, 44 px hit area. The embed moves its title aside for it. Floating it over content and a 56 px side rail were both rejected.
 
+## Testing a third-party player
+
+- Serve on `localhost`; YouTube plays nothing on `127.0.0.1`.
+- Never test a first play with `--autoplay-policy=no-user-gesture-required`: it hides the refusal a visitor gets. What Safari needs is in [mobile-web](../mobile-web/SKILL.md).
+
 ## Hosting in an app
 
 - The WebView loads from the canonical web host with the user's bearer token (see `nextjs-web`, gated static assets).

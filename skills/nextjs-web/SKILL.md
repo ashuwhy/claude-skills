@@ -1,6 +1,6 @@
 ---
 name: nextjs-web
-description: Next.js sites and admin panels on Vercel with Supabase - the auth gate, static rendering with an anon client, local JWT checks, safe ?next= redirects, sign-out, fetch timeouts, loading boundaries, fonts, latency for far-away users. Use when building, securing or speeding up a Next.js app.
+description: Next.js sites and admin panels on Vercel with Supabase - the auth gate, static rendering with an anon client, local JWT checks, safe ?next= redirects, sign-out, fetch timeouts, loading boundaries, fonts, latency for far-away users, plus a few rules for client-rendered React. Use when building, securing or speeding up a Next.js app.
 ---
 
 # Next.js on Vercel with Supabase
@@ -31,6 +31,7 @@ Done when: the gate tests pass and a signed-out `curl` against `next dev` gets t
 - **Public pages use an anon Supabase client that never reads cookies.** Reading cookies opts the route out of static rendering, so a public page re-runs its queries on every view.
 - **A page that reads only through the service role touches no cookies**, so it prerenders and freezes at the last deploy: `force-dynamic`. An admin page reading with the session sees only its own rows, so counts show 0; read with the service role behind the gate.
 - **Give supabase-js a fetch timeout.** It sets none, and a serverless function can wake holding a dead keep-alive socket, so a query waits minutes for the HTTP client's own timeout. [templates/timedFetch.ts](templates/timedFetch.ts): a few seconds, one retry for GET and HEAD only so writes never apply twice. When the retry fails too, show a retry screen in place rather than the global error page.
+- **Connect to a database per request, never at module load.** A function can be suspended mid-handshake after an early answer, wake minutes later to a timed-out connect, and take the next request down with it. Share one attempt between requests, drop a failed one, answer 503, and never `process.exit` in the catch.
 - **A `loading.tsx` per route that has child pages.** Next shows the nearest boundary above the segment that changes, so without one a click shows nothing until the server answers. Build the skeleton from the page's own components so text wraps the same, and animate opacity only.
 - **Prefetch whole tabs in persistent navigation** (`prefetch={true}`). Dynamic pages otherwise prefetch only up to their loading boundary, so each switch waits a round trip. Every write then calls `router.refresh()` or `revalidatePath` so a cached tab is never stale.
 
@@ -51,9 +52,14 @@ Done when: the gate tests pass and a signed-out `curl` against `next dev` gets t
 
 - **Self-host fonts** (see `brand-identity`). A build-time font download is a network dependency that can fail a deploy.
 - **Text inputs at 16px on phones.** iOS Safari zooms into any focused field below 16px and never zooms back.
-- **Video embeds load on intent**: build the player on pointer enter or focus, never on mount, and never for touch pointers.
+- **Video embeds load on intent**: build the player on pointer enter or focus, never on mount, and never for touch pointers, unless the site's own button has to start it on a phone ([mobile-web](../mobile-web/SKILL.md)).
 - **No backdrop blur on a fixed bar**; it repaints under every scroll on budget phones.
 - **A custom 404 that fires a `page_not_found` event with the path**, so broken shared links show up as a list.
+
+## Client-rendered React, without Next
+
+- **A missing asset answers 404, not the app's page.** With a catch-all rewrite, a tab left open over a deploy asks for an old chunk and gets HTML. Give the error page a way to load again.
+- **`<Routes location>` hands its location to every `useLocation` inside it.** During a held page transition those components see the old page. A menu that closed on that delayed location shut itself again after a visitor had just reopened it; close it on the location that was pressed.
 
 ## Search and link previews
 

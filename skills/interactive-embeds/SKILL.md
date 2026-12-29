@@ -23,6 +23,14 @@ Two cases share one pipeline: a third-party interactive you self-host, and one y
 - **Keep the old hashed file while installed apps bundle a manifest that names it.** Delete it only after the update that drops it is the minimum version in use.
 - **Poster first, file on Start.** The interactive is 2 to 5 MB; the card shows a poster and loads the file on the first tap. A poster is a frame mid-use at the stage's own ratio, never the menu.
 
+## Safari and canvas
+
+- **No canvas over 16.7 megapixels**; an export for a 6K screen comes out blank. Cap the pixels and scale.
+- **A one-channel JPEG painted once uploads to WebGL wrong on iOS**, as solid blocks. Set `UNPACK_COLORSPACE_CONVERSION_WEBGL` to `NONE` so the file is decoded again.
+- **Do not count on `ctx.filter`, or on an SVG filter over a cross-origin iframe**: Safari lacked the first; for the second Chrome skipped the filter and WebKit drew nothing. Tint with blend layers on top.
+- **Setting the same `src` after an image error does not ask again.** Remove the attribute first.
+- **iOS may drop a hidden page's canvas.** Draw again on `visibilitychange`.
+
 ## Truth
 
 A simulation is teaching material; a wrong number is worse than none.
