@@ -39,6 +39,7 @@ Keep a test that reads the stylesheet and fails on any pressable thing entering 
 - **A fixed layer trails the page by a frame or two under a finger.** What must ride with the words is drawn in the page, on its own canvas if need be. *(simulator: 14 px off before, 0 after)*
 - **Safari shifts every fixed box while a page is pulled past its end.** Never compare a box read now with one saved at rest; read both in the same frame. *(the fix held on a phone)*
 - **A scroll smoother drives the wheel only.** Writing `scrollTop` during a finger's momentum sends an iPhone page back to the top.
+- **In Chrome `overscroll-behavior: contain` holds a finger even on a box that has nothing to scroll.** A sheet stayed put when the finger came down on a list inside it. A box that does not scroll by itself gets `overflow: clip`, which makes it no scroller. *(the fix held on a phone)*
 - **Colour `html` as well as `body`**, or the rubber band and the folding bar show white.
 - **Leave pinch zoom on**: no `maximum-scale`, no `user-scalable=no`.
 
@@ -61,6 +62,8 @@ Keep a test that reads the stylesheet and fails on any pressable thing entering 
 ## The press itself
 
 Do only what the first frame needs inside the click. Mounting the heavy part of an overlay a frame later halved the click's work, and no frame was missed for it. A WebGL context goes later too. *(desktop, CPU slowed 4x)*
+
+**A fade to 0 with `fill: 'forwards'` stays at 0 until it is cancelled.** A sheet and a message box shown again later came up empty, with their content there and taking taps. Cancel the animations of a thing when it is put away. *(desktop, every time in Chromium and WebKit; the fix held on a phone)*
 
 ## Proving a touch fault
 
